@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CYBER CLICKER 2.0</title>
+<style>
+body {
+    background: #050510;
+    color: cyan;
+    text-align: center;
+    font-family: monospace;
+    padding-top: 45px;
+}
+h1 {
+    text-shadow: 0 0 15px cyan;
+}
+#score {
+    font-size: 60px;
+    text-shadow: 0 0 15px cyan;
+}
+button {
+    background: black;
+    color: cyan;
+    border: 2px solid cyan;
+    border-radius: 8px;
+    padding: 15px 25px;
+    font-size: 20px;
+    margin: 10px;
+    cursor: pointer;
+}
+button:active {
+    background: cyan;@media (max-width: 600px) {
+    button {
+        width: 85%;
+        min-height: 65px;
+        font-size: 24px;
+        margin: 12px auto;
+    }
+    body {
+        padding: 20px 10px;
+    }
+}
+    color: black;
+}
+#clicker {
+    font-size: 26px;
+}
+#effect {
+    font-size: 22px;
+    height: 30px;
+}
+</style>
+</head> <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<body>
+
+<h1>CYBER CLICKER 2.0</h1>
+<p>10秒間クリックしまくれ！</p>
+
+<div id="score">0</div>
+<p id="timer">残り時間：10秒</p>
+<p id="level">LEVEL 1</p>
+<p>最高記録：<span id="best">0</span></p>
+
+<button onclick="startGame()">START</button>
+<button id="clicker" onclick="clickGame()" disabled>CLICK!</button>
+
+<p id="effect"></p>
+<p id="result">準備完了</p>
+
+<script>
+let score = 0;
+let time = 10;
+let playing = false;
+let level = 1;
+let timer;
+let best = Number(localStorage.getItem("cyberBest")) || 0;
+
+document.getElementById("best").textContent = best;
+
+function startGame() {
+    if (playing) return;
+
+    score = 0;
+    time = 10;
+    level = 1;
+    playing = true;
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("level").textContent = "LEVEL 1";
+    document.getElementById("result").textContent = "GAME START!";
+    document.getElementById("clicker").disabled = false;
+
+    clearInterval(timer);
+
+    timer = setInterval(function() {
+        time--;
+
+        document.getElementById("timer").textContent =
+            "残り時間：" + time + "秒";
+
+        if (time <= 0) {
+            clearInterval(timer);
+            playing = false;
+            document.getElementById("clicker").disabled = true;
+            document.getElementById("result").textContent =
+                "終了！スコア：" + score;
+
+            if (score > best) {
+                best = score;
+                localStorage.setItem("cyberBest", best);
+                document.getElementById("best").textContent = best;
+                document.getElementById("result").textContent +=
+                    " NEW RECORD!";
+            }
+        }
+    }, 1000);
+}
+
+function clickGame() {
+    if (!playing) return;
+
+    score++;
+    document.getElementById("score").textContent = score;
+
+    // クリック音
+    const audio = new AudioContext();
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.frequency.value = 500;
+    gain.gain.value = 0.04;
+    oscillator.start();
+    oscillator.stop(audio.currentTime + 0.05);
+    oscillator.onended = () => audio.close();
+
+    // 光るエフェクト
+    document.body.style.background = "#102030";
+    setTimeout(() => {
+        document.body.style.background = "#050510";
+    }, 80);
+
+    // 難易度アップ
+    let newLevel = Math.floor(score / 20) + 1;
+    if (newLevel > level) {
+        level = newLevel;
+        document.getElementById("level").textContent =
+            "LEVEL " + level;
+        document.getElementById("effect").textContent =
+            "LEVEL UP!";
+    } else {
+        document.getElementById("effect").textContent = "+1";
+    }
+}
+</script>
+
+</body>
+</html>
+
